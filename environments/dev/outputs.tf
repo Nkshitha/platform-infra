@@ -11,3 +11,5 @@ output "ecr_registry" {
 }
 
 output "github_actions_role_arn" { value = module.iam.github_actions_role_arn }
+
+output "tf_plan_role_arn" { value = module.iam.tf_plan_role_arn }
