@@ -43,5 +43,6 @@ module "iam" {
   project_name       = var.project_name
   environment        = var.environment
   github_repo        = var.github_repo
+  infra_repo         = var.github_infra_repo
   ecr_repository_arn = module.ecr.repository_arn
 }

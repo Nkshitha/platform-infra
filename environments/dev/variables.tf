@@ -38,3 +38,8 @@ variable "github_repo" {
   type    = string
   default = "Nkshitha@63070586/platform-api@1373252742"
 }
+
+variable "github_infra_repo" {
+  type    = string
+  default = "Nkshitha@63070586/platform-infra@1499460410"
+}
