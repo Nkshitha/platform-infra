@@ -27,3 +27,52 @@ jobs:
           scan-ref: .
           severity: CRITICAL,HIGH
           exit-code: 0 
+  plan:
+    name: Terraform Plan
+    needs: validate
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ap-southeast-2
+      - name: Init
+        working-directory: environments/dev
+        run: terraform init -input=false
+      - name: Plan
+        working-directory: environments/dev
+        run: terraform plan -input=false -lock=false -no-color
+  apply:
+    name: Terraform Apply
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: dev
+    concurrency:
+      group: terraform-apply
+      cancel-in-progress: false
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          aws-region: ap-southeast-2
+      - name: Init
+        working-directory: environments/dev
+        run: terraform init -input=false
+      - name: Plan
+        working-directory: environments/dev
+        run: terraform plan -input=false -out=tfplan
+      - name: Apply
+        working-directory: environments/dev
+        run: terraform apply -input=false tfplan

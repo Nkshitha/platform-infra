@@ -43,3 +43,8 @@ variable "github_infra_repo" {
   type    = string
   default = "Nkshitha@63070586/platform-infra@1499460410"
 }
+
+variable "state_bucket" {
+  type    = string
+  default = "nikshitha-tfstate-392641313133-ap-southeast-2"
+}
