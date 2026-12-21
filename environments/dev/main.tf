@@ -44,5 +44,8 @@ module "iam" {
   environment        = var.environment
   github_repo        = var.github_repo
   infra_repo         = var.github_infra_repo
+  state_bucket       = var.state_bucket
   ecr_repository_arn = module.ecr.repository_arn
 }
+
+
