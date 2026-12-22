@@ -76,7 +76,9 @@ data "aws_iam_policy_document" "plan_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.infra_repo}:pull_request"]
+      values = ["repo:${var.infra_repo}:pull_request",
+        "repo:${var.infra_repo}:ref:refs/heads/main",
+      ]
     }
   }
 }
