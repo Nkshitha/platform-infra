@@ -6,7 +6,7 @@ only through a reviewed pull-request pipeline. No long-lived AWS keys exist anyw
 ## Layout
 
     environments/dev/   root module: backend, providers, module calls, own state
-    modules/vpc/        VPC, 2 public + 2 private subnets, S3 endpoint
+    modules/vpc/        VPC, 2 public + 2 private subnets, IGW, route tables (no NAT, zero cost)
     modules/ecr/        image repository: scan on push, lifecycle policy
     modules/iam/        GitHub OIDC provider and the CI roles
     .github/workflows/  the pipeline described below
@@ -27,7 +27,7 @@ only through a reviewed pull-request pipeline. No long-lived AWS keys exist anyw
 
     Scheduled (weekdays): read-only plan; any difference opens a GitHub issue (drift alert).
 
-## The two CI roles
+## The Terraform CI roles
 
 | | Plan role | Apply role |
 |---|---|---|
@@ -36,7 +36,7 @@ only through a reviewed pull-request pipeline. No long-lived AWS keys exist anyw
 | State access | read-only (plan runs with -lock=false) | read and write on the dev state key |
 | Can change infrastructure | no | yes |
 
-Both are assumed through GitHub OIDC. The trust policies pin the repository by its immutable
+Both are assumed through GitHub OIDC (a third role, scoped to ECR push, serves the platform-api pipeline). The trust policies pin the repository by its immutable
 owner and repo IDs (not just its name), so a renamed or recreated repo cannot inherit access.
 
 ## Why the apply role cannot edit itself
